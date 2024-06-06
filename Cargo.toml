@@ -1,7 +1,8 @@
 [package]
-name = "rustParse"
+name = "rust-lexer-driver"
 version = "0.1.0"
 edition = "2021"
 
 [dependencies]
 rustc_lexer = "0.1"
+walkdir = "2"
