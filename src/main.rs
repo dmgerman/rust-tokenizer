@@ -2,15 +2,19 @@ use rustc_lexer::{Token, TokenKind};
 //use walkdir::{WalkDir, DirEntry};
 //use std::{ffi::OsStr, fs::{File, OpenOptions}, io::{self, Read}};
 use std::fs::File;
-use std::io::Read;
+use std::io::{self,Read};
+use std::fs;
+
 //use std::io::prelude::*;
 use clap::Parser;
+
+
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 struct Cli {
     /// The file argument (required)
-    file: String,
+    file: Option<String>,
 
     /// The optional line number argument
     #[arg(short, long, default_value_t = false)]
@@ -39,19 +43,15 @@ fn prefix_until_space(s: &str) -> &str {
     }
 }
 
-fn convert_file(file_path: String, with_line_numbers: bool) -> std::io::Result<()> {
+
+
+
+fn convert_file(source_code: String, with_line_numbers: bool) -> std::io::Result<()> {
     // Read the source code from the file
     
     // TODO needs to check if file exists
 
-    let mut file = File::open(file_path)?;
-
-    let mut source_code = String::new();
-
-    file.read_to_string(&mut source_code)?;
-
     let tokens: Vec<Token> = rustc_lexer::tokenize(&source_code).collect();
-
     
     let mut ptr: usize = 0;
     let mut line: usize = 1;
@@ -77,10 +77,21 @@ fn convert_file(file_path: String, with_line_numbers: bool) -> std::io::Result<(
     Ok(())
 }
 
-fn main() {
-    //    walk_rust_files("/mnt/c/Users/abahrani/cregitDBExtract/rustParse")
+fn main() -> io::Result<()> {
+
     let args = Cli::parse();
 
+    let source :String = if let Some(file_path) = args.file {
+        // Read from the specified file
+        let content = fs::read_to_string(file_path)?;
+        content
+    } else {
+        // Read from standard input
+        let mut input = String::new();
+        io::stdin().read_to_string(&mut input)?;
+        input
+    };
 
-    let _ = convert_file(args.file, args.line);
+    let _ = convert_file(source, args.line);
+    Ok(())
 }
