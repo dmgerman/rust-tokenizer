@@ -12,15 +12,13 @@ use clap::Parser;
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 struct Cli {
-    /// The file argument (required)
+    /// Filename to tokenize. Use <stdin> if not provided
     file: Option<String>,
 
-    /// The optional line number argument
+    /// Output token position
     #[arg(short, long, default_value_t = false)]
-    line: bool,
+    position: bool,
 }
-
-
 
 fn process_string(s: &str, mut line_count: usize, mut char_count: usize) -> (usize, usize) {
     for c in s.chars() {
@@ -84,6 +82,6 @@ fn main() -> io::Result<()> {
         input
     };
 
-    let _ = convert_file(source, args.line);
+    let _ = convert_file(source, args.position);
     Ok(())
 }
