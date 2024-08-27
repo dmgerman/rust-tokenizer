@@ -20,17 +20,20 @@ struct Cli {
     position: bool,
 }
 
-fn process_string(s: &str, line_count: usize, char_count: usize) -> (usize, usize) {
+fn advance_token(s: &str, old_line_count: usize, old_char_count: usize) -> (usize, usize) {
+
+    fn update_counts((line_count, char_count): (usize, usize), c: char) -> (usize, usize) {
+        if c == '\n' {
+            (line_count + 1, 1)
+        } else {
+            (line_count, char_count + 1)
+        }
+    }
     
     s.chars().fold (
-        (line_count, char_count),
-        | (l_count, c_count), c | {
-            if c == '\n' {
-                (l_count + 1, 1)
-            } else {
-                (l_count, c_count + 1)
-            }
-        })
+        (old_line_count, old_char_count),
+        update_counts
+        )
 }
 
 fn prefix_until_space(s: String) -> String {
@@ -60,7 +63,7 @@ fn convert_file(source_code: String, with_line_numbers: bool) -> std::io::Result
             }
         }
 
-        (line,col) = process_string(val, line, col);
+        (line,col) = advance_token(val, line, col);
         
         ptr = ptr + token.len
     }
