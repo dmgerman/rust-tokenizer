@@ -20,16 +20,17 @@ struct Cli {
     position: bool,
 }
 
-fn process_string(s: &str, mut line_count: usize, mut char_count: usize) -> (usize, usize) {
-    for c in s.chars() {
-        if c == '\n' {
-            line_count += 1;
-            char_count = 1; // Reset character count for a new line
-        } else {
-            char_count += 1;
-        }
-    }
-    (line_count, char_count)
+fn process_string(s: &str, line_count: usize, char_count: usize) -> (usize, usize) {
+    
+    s.chars().fold (
+        (line_count, char_count),
+        | (l_count, c_count), c | {
+            if c == '\n' {
+                (l_count + 1, 1)
+            } else {
+                (l_count, c_count + 1)
+            }
+        })
 }
 
 fn prefix_until_space(s: String) -> String {
