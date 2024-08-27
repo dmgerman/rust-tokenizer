@@ -1,4 +1,4 @@
-use rustc_lexer::{Token, TokenKind};
+use rustc_lexer::TokenKind;
 //use walkdir::{WalkDir, DirEntry};
 //use std::{ffi::OsStr, fs::{File, OpenOptions}, io::{self, Read}};
 use std::io::{self,Read};
@@ -44,16 +44,13 @@ fn prefix_until_space(s: String) -> String {
     }
 }
 
-fn convert_file(source_code: String, with_line_numbers: bool) -> std::io::Result<()> {
+fn tokenize_string(source_code: String, with_line_numbers: bool) -> std::io::Result<()> {
 
-    let tokens: Vec<Token> = rustc_lexer::tokenize(&source_code).collect();
-    
-    let mut ptr: usize = 0;
-    let mut line: usize = 1;
-    let mut col: usize = 1;
-    for token in tokens {
+    let process_token = |(ptr, line, col):(usize, usize, usize),
+                         token: rustc_lexer::Token| -> (usize, usize, usize) {
+
         let val = &source_code[ptr..ptr+token.len];
-        // deal with LineComment, BlockComment , Literal and Lifetime
+
         if token.kind != TokenKind::Whitespace {
             let token_st : String = prefix_until_space(format!("{:?}", token.kind));
             if with_line_numbers {
@@ -62,11 +59,17 @@ fn convert_file(source_code: String, with_line_numbers: bool) -> std::io::Result
                 println!("{}|{}" , token_st, val);                
             }
         }
+        let (n_line,n_col) = advance_token(val, line, col);
+        (ptr + token.len, n_line, n_col)
+    };
 
-        (line,col) = advance_token(val, line, col);
-        
-        ptr = ptr + token.len
-    }
+    let tokens = rustc_lexer::tokenize(&source_code);
+
+    tokens.fold(
+        (0, 1, 1),
+        process_token
+    );
+
     Ok(())
 }
 
@@ -86,6 +89,6 @@ fn main() -> io::Result<()> {
         input
     };
 
-    let _ = convert_file(source, args.position);
+    let _ = tokenize_string(source, args.position);
     Ok(())
 }
