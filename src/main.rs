@@ -1,7 +1,6 @@
 use rustc_lexer::{Token, TokenKind};
 //use walkdir::{WalkDir, DirEntry};
 //use std::{ffi::OsStr, fs::{File, OpenOptions}, io::{self, Read}};
-use std::fs::File;
 use std::io::{self,Read};
 use std::fs;
 
@@ -35,21 +34,15 @@ fn process_string(s: &str, mut line_count: usize, mut char_count: usize) -> (usi
     (line_count, char_count)
 }
 
-fn prefix_until_space(s: &str) -> &str {
+fn prefix_until_space(s: String) -> String {
     if let Some(index) = s.find(' ') {
-        &s[..index]  // Return the substring up to the first space
+        s[..index].to_string()  // Return the substring up to the first space
     } else {
         s  // Return the whole string if no space is found
     }
 }
 
-
-
-
 fn convert_file(source_code: String, with_line_numbers: bool) -> std::io::Result<()> {
-    // Read the source code from the file
-    
-    // TODO needs to check if file exists
 
     let tokens: Vec<Token> = rustc_lexer::tokenize(&source_code).collect();
     
@@ -59,16 +52,14 @@ fn convert_file(source_code: String, with_line_numbers: bool) -> std::io::Result
     for token in tokens {
         let val = &source_code[ptr..ptr+token.len];
         // deal with LineComment, BlockComment , Literal and Lifetime
-
         if token.kind != TokenKind::Whitespace {
-
+            let token_st : String = prefix_until_space(format!("{:?}", token.kind));
             if with_line_numbers {
-                println!("{}:{}|{:?}|{}" , line, col, token.kind, val);                
+                println!("{}:{}|{}|{}" , line, col, token_st, val);                
             } else {
-                println!("{:?}|{}" , token.kind, val);                
+                println!("{}|{}" , token_st, val);                
             }
         }
-        
 
         (line,col) = process_string(val, line, col);
         
@@ -83,6 +74,7 @@ fn main() -> io::Result<()> {
 
     let source :String = if let Some(file_path) = args.file {
         // Read from the specified file
+        // TODO needs to check if file exists
         let content = fs::read_to_string(file_path)?;
         content
     } else {
