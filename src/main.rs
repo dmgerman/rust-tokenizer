@@ -36,7 +36,8 @@ fn advance_token(s: &str, old_line_count: usize, old_char_count: usize) -> (usiz
         )
 }
 
-fn prefix_until_space(s: String) -> String {
+fn name_until_space(token:TokenKind) -> String {
+    let s = format!("{:?}", token);
     if let Some(index) = s.find(' ') {
         s[..index].to_string()  // Return the substring up to the first space
     } else {
@@ -46,13 +47,18 @@ fn prefix_until_space(s: String) -> String {
 
 fn tokenize_string(source_code: String, with_line_numbers: bool) -> std::io::Result<()> {
 
-    let process_token = |(ptr, line, col):(usize, usize, usize),
+    let process_token = |(offset, line, col):(usize, usize, usize),
                          token: rustc_lexer::Token| -> (usize, usize, usize) {
 
-        let val = &source_code[ptr..ptr+token.len];
+                             // this closure processes each token
+                             // at a given offset, line and column
+                             // prints it as required
+                             // and advances the 3 values
+
+        let val = &source_code[offset..offset+token.len];
 
         if token.kind != TokenKind::Whitespace {
-            let token_st : String = prefix_until_space(format!("{:?}", token.kind));
+            let token_st : String = name_until_space(token.kind);
             if with_line_numbers {
                 println!("{}:{}|{}|{}" , line, col, token_st, val);                
             } else {
@@ -60,7 +66,7 @@ fn tokenize_string(source_code: String, with_line_numbers: bool) -> std::io::Res
             }
         }
         let (n_line,n_col) = advance_token(val, line, col);
-        (ptr + token.len, n_line, n_col)
+        (offset + token.len, n_line, n_col)
     };
 
     let tokens = rustc_lexer::tokenize(&source_code);
@@ -78,8 +84,6 @@ fn main() -> io::Result<()> {
     let args = Cli::parse();
 
     let source :String = if let Some(file_path) = args.file {
-        // Read from the specified file
-        // TODO needs to check if file exists
         let content = fs::read_to_string(file_path)?;
         content
     } else {
