@@ -57,13 +57,14 @@ fn tokenize_string(source_code: String, with_line_numbers: bool) -> std::io::Res
                              // and advances the 3 values
 
         let token_string = &source_code[offset..offset+token.len];
+	let clean_token_string = token_string.replace("\n", " ");
 
         if token.kind != TokenKind::Whitespace {
             let token_name : String = name_until_space(token.kind);
             if with_line_numbers {
-                println!("{}:{}|{}|{}" , line, col, token_name, token_string);                
+                println!("{}:{}|{}|{}" , line, col, token_name, clean_token_string);                
             } else {
-                println!("{}|{}" , token_name, token_string);                
+                println!("{}|{}" , token_name, clean_token_string);                
             }
         }
         let (n_line,n_col) = advance_token(token_string, line, col);
@@ -94,6 +95,17 @@ fn main() -> io::Result<()> {
         input
     };
 
+    let unit_prefix  = if args.position {
+        "-:-|"
+    } else {
+        ""
+    };
+        
+
+    println!("{}begin_unit|revision:1.0.0;language:Rust;cregit-version:0.0.a",unit_prefix);
     let _ = tokenize_string(source, args.position);
+
+    println!("{}end_unit", unit_prefix);
+
     Ok(())
 }
